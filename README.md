@@ -150,8 +150,8 @@
       off();
     }
 
-//DOCK 1/2 -> LOADING DOCK
-  void load(){
+//DOCK 1/2 -> LOADING DOCK 1
+  void load1(){
       currentDistance1 = sonar.ping_cm();
       while(currentDistance1 <= 20 && currentDistance1 > 0){ //aribitrary for calibration -> go from either dock to aligned with loading dock
         currentDistance1 = sonar.ping_cm();
@@ -160,11 +160,32 @@
       }
       off();
       delay(250);
-      left(starterSpeed,starterSpeed); //face the box
+      left(starterSpeed,starterSpeed); //face towards back end of rig
       delay(750); 
       off();
       currentDistance1 = sonar.ping_cm();
       while(currentDistance1 <= 70 && currentDistance1 > 0){ //aribitrary for calibration -> go to right in front of loading dock
+        currentDistance1 = sonar.ping_cm();
+        forward(starterSpeed);
+        delay(30);
+      }
+      off();
+  }
+//DOCK 1/2 -> LOADING DOCK 2
+  void load2(){
+      currentDistance1 = sonar.ping_cm();
+      while(currentDistance1 <= 20 && currentDistance1 > 0){ //aribitrary for calibration -> go from either dock to aligned with loading dock
+        currentDistance1 = sonar.ping_cm();
+        forward(starterSpeed);
+        delay(30);
+      }
+      off();
+      delay(250);
+      left(starterSpeed,starterSpeed); //face towards back end of box
+      delay(750); 
+      off();
+      currentDistance1 = sonar.ping_cm();
+      while(currentDistance1 <= 120 && currentDistance1 > 0){ //aribitrary for calibration -> go to right in front of loading dock
         currentDistance1 = sonar.ping_cm();
         forward(starterSpeed);
         delay(30);
@@ -213,17 +234,27 @@ void loop() {
       //Serial.println(currentDistance1);
 
   //IMPORTANT FOR SWITCHING SHELVES
-  int shelf = 1; //This will control what cases we call -> 1 for dock 1; 2 for dock 2
+    int shelf = 1; //This will control what cases we call -> 1 for dock 1; 2 for dock 2
   //CONTROL HEIGHT OF PACKAGE -> 1 for lower; 2 for upper
     int height = 0;
-
+  //SWITCHING LOADING BAY -> 1 for closer; 2 for further
+    int load = 1;
   switch(shelf){
     case 1: //loading dock 1
       if(height == 0){
         dock1();
         lower();
-        load();
+        if(load == 1){
+        load1();
         unloading();
+        }
+        else if(load == 2){
+          load2();
+          unloading();
+        }
+        else{
+            Serial.println("Why is load something other than 1 or 2");
+          }
         globalcounter++;
         while(globalcounter >= 1){
           off();
@@ -231,8 +262,17 @@ void loop() {
       } else if(height == 1){
         dock1();
         upper();
-        load();
+        if(load == 1){
+        load1();
         unloading();
+        }
+        else if(load == 2){
+          load2();
+          unloading();
+        }
+        else{
+            Serial.println("Why is load something other than 1 or 2");
+          }
         globalcounter++;
         while(globalcounter >= 1){
           off();
@@ -246,8 +286,17 @@ void loop() {
         if(height == 0){
           dock2();
           lower();
-          load();
+          if(load == 1){
+          load1();
           unloading();
+          }
+          else if(load == 2){
+          load2();
+          unloading();
+          }
+          else{
+            Serial.println("Why is load something other than 1 or 2");
+          }
         globalcounter++;
         while(globalcounter >= 1){
           off();
@@ -255,14 +304,23 @@ void loop() {
       } else if(height == 1){
           dock2();
           upper();
-          load();
+          if(load == 1){
+          load1();
           unloading();
+          }
+          else if(load == 2){
+          load2();
+          unloading();
+          }
+          else{
+            Serial.println("Why is load something other than 1 or 2");
+          }
         globalcounter++;
         while(globalcounter >= 1){
           off();
         }
       } else{
-          Serial.println("Fix your code");
+          Serial.println("Fix your code -> height isn't 0 or 1");
       }
       break;
   }
