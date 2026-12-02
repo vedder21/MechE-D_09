@@ -14,7 +14,16 @@
     int globalcounter = 0;
 
 //distance variables
-      int currentDistance1 = 0; //back ultrasonic sensor
+    int currentDistance1 = 0;
+
+//distance to dock
+    int dock_d = 15;
+
+//distance to right wall
+    int right_d = 5;
+
+//delay value for 90 degree turn
+    int turns = 1500;
 
 //Servo Motor
     const int SERVO = 10; 
@@ -69,17 +78,17 @@
 //DRIVING TO DOCK 1
     void dock1(){
       currentDistance1 = sonar.ping_cm();
-      while(currentDistance1 <= 100 && currentDistance1 > 0){ //aribitrary for calibration -> go to infront of loading dock
+      while(currentDistance1 <= 20 && currentDistance1 > 0){ //aribitrary for calibration -> go to infront of loading dock
         currentDistance1 = sonar.ping_cm();
         forward(starterSpeed);
         delay(30);
       }
       off();
       left(starterSpeed,starterSpeed); //align claws with the box
-      delay(1500);
+      delay(turns);
       off();
       currentDistance1 = sonar.ping_cm();
-      while(currentDistance1 <= 50 && currentDistance1 > 0){ //aribitrary for calibration -> go to right in front of box
+      while(currentDistance1 <= dock_d && currentDistance1 > 0){ //aribitrary for calibration -> go to right in front of box
         currentDistance1 = sonar.ping_cm();
         forward(starterSpeed);
         delay(30);
@@ -89,7 +98,7 @@
 //DRIVING TO DOCK 2
     void dock2(){
       currentDistance1 = sonar.ping_cm();
-      while(currentDistance1 <= 200 && currentDistance1 > 0){ //aribitrary for calibration -> go to infront of loading dock
+      while(currentDistance1 <= 40 && currentDistance1 > 0){ //aribitrary for calibration -> go to infront of loading dock
         currentDistance1 = sonar.ping_cm();
         forward(starterSpeed);
         delay(30);
@@ -97,10 +106,10 @@
       off();
       delay(200);
       left(starterSpeed,starterSpeed); //align claws with the box
-      delay(1500);
+      delay(turns);
       off();
       currentDistance1 = sonar.ping_cm();
-      while(currentDistance1 <= 50 && currentDistance1 > 0){ //aribitrary for calibration -> go to right in front of box
+      while(currentDistance1 <= dock_d && currentDistance1 > 0){ //aribitrary for calibration -> go to right in front of box
         currentDistance1 = sonar.ping_cm();
         forward(starterSpeed);
         delay(30);
@@ -113,19 +122,19 @@
       servo.write(120);
       delay(500);
       forward(starterSpeed); //hook onto package
-      delay(250);
+      delay(70);
       off();
       servo.write(40);
       delay(250);
       currentDistance1 = sonar.ping_cm();
-      while(currentDistance1 >= 20 && currentDistance1 > 0){ //aribitrary for calibration -> go out of dock
+      while(currentDistance1 >= right_d && currentDistance1 > 0){ //aribitrary for calibration -> go out of dock
         currentDistance1 = sonar.ping_cm();
         back(starterSpeed);
         delay(30);
       }
       off();
       right(starterSpeed,starterSpeed); //face going towards loading
-      delay(250);
+      delay(turns);
       off();
     }
 
@@ -139,21 +148,21 @@
       servo.write(40);
       delay(250);
       currentDistance1 = sonar.ping_cm();
-      while(currentDistance1 >= 20 && currentDistance1 > 0){ //aribitrary for calibration -> go out of dock
+      while(currentDistance1 >= right_d && currentDistance1 > 0){ //aribitrary for calibration -> go out of dock
         currentDistance1 = sonar.ping_cm();
         back(50);
         delay(30);
       }
       off();
       right(starterSpeed,starterSpeed); //face going towards loading
-      delay(250);
+      delay(turns);
       off();
     }
 
 //DOCK 1/2 -> LOADING DOCK 1
   void load1(){
       currentDistance1 = sonar.ping_cm();
-      while(currentDistance1 <= 20 && currentDistance1 > 0){ //aribitrary for calibration -> go from either dock to aligned with loading dock
+      while(currentDistance1 <= 80 && currentDistance1 > 0){ //aribitrary for calibration -> go from either dock to aligned with loading dock
         currentDistance1 = sonar.ping_cm();
         forward(starterSpeed);
         delay(30);
@@ -161,10 +170,10 @@
       off();
       delay(250);
       left(starterSpeed,starterSpeed); //face towards back end of rig
-      delay(750); 
+      delay(turns); 
       off();
       currentDistance1 = sonar.ping_cm();
-      while(currentDistance1 <= 70 && currentDistance1 > 0){ //aribitrary for calibration -> go to right in front of loading dock
+      while(currentDistance1 <= dock_d && currentDistance1 > 0){ //aribitrary for calibration -> go to right in front of loading dock 1
         currentDistance1 = sonar.ping_cm();
         forward(starterSpeed);
         delay(30);
@@ -174,7 +183,7 @@
 //DOCK 1/2 -> LOADING DOCK 2
   void load2(){
       currentDistance1 = sonar.ping_cm();
-      while(currentDistance1 <= 20 && currentDistance1 > 0){ //aribitrary for calibration -> go from either dock to aligned with loading dock
+      while(currentDistance1 <= 120 && currentDistance1 > 0){ //aribitrary for calibration -> go from either dock to aligned with loading dock 2
         currentDistance1 = sonar.ping_cm();
         forward(starterSpeed);
         delay(30);
@@ -182,10 +191,10 @@
       off();
       delay(250);
       left(starterSpeed,starterSpeed); //face towards back end of box
-      delay(750); 
+      delay(turns); 
       off();
       currentDistance1 = sonar.ping_cm();
-      while(currentDistance1 <= 120 && currentDistance1 > 0){ //aribitrary for calibration -> go to right in front of loading dock
+      while(currentDistance1 <= dock_d && currentDistance1 > 0){ //aribitrary for calibration -> go to right in front of loading dock
         currentDistance1 = sonar.ping_cm();
         forward(starterSpeed);
         delay(30);
@@ -197,7 +206,7 @@
       servo.write(0);
       delay(250);
       currentDistance1 = sonar.ping_cm();
-      while(currentDistance1 >= 10 && currentDistance1 > 0){ //aribitrary for calibration -> go to infront of loading dock
+      while(currentDistance1 >= dock_d && currentDistance1 > 0){ //aribitrary for calibration -> go to infront of loading dock
         currentDistance1 = sonar.ping_cm();
         back(starterSpeed);
         delay(30);
@@ -205,7 +214,7 @@
       off();
       delay(250);
       left(starterSpeed,starterSpeed); //line up to drive back to starting area
-      delay(250);
+      delay(turns);
       off();
       currentDistance1 = sonar.ping_cm();
       while(currentDistance1 <= 300 && currentDistance1 > 0 ){ //aribitrary for calibration -> go back to starting area
