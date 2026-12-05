@@ -1,4 +1,3 @@
-#include <Servo.h>
 #include <NewPing.h>
 
 //Wheel Motors
@@ -13,21 +12,20 @@
 //Global counter to turn off mobot for the rest of the demonstration
     int globalcounter = 0;
 
-//distance variables
-    int currentDistance1 = 0;
-
-//distance to dock
-    int dock_d = 15;
-
-//distance to right wall
-    int right_d = 5;
-
-//delay value for 90 degree turn
-    int turns = 1500;
-
-//Servo Motor
-    const int SERVO = 10; 
-    Servo servo; 
+void sendCommand(char cmd, int wait){
+  Serial.write(cmd); //talk to secondary
+  delay(wait); //time to control elevator
+}
+//CALIBRATION VARIABLES
+    float currentDistance1 = 0;
+    float dock_d = 15; //distance to dock
+    float right_d = 5; //distance to right wall
+    int turns = 1400; //delay value for 90 degree turn
+    float load_1d = 27.5; //distance to first loading dock
+    float load_2d = 57; //distance to second loading dock
+    float unload_1d = 125; //distance to first unloading dock
+    float unload_2d = 175; //distance to second unloading dock
+    float return_d = 200; //distance from back wall to starting area
 
 //Back Ultrasonic Sensor 
     const int TRIGGER_PIN = 13; 
@@ -44,8 +42,8 @@
       digitalWrite(MOTOR_OUTPUT, HIGH); // HIGH turns on output to motors
       digitalWrite(LEFT_MOTOR_DIR, HIGH); // HIGH sets direction to forward (LOW sets direction to reverse)
       digitalWrite(RIGHT_MOTOR_DIR, HIGH);
-      analogWrite(LEFT_MOTORS_SP, forwardSpeed);  // speed should be more than zero (range is 0-255)
-      analogWrite(RIGHT_MOTORS_SP, forwardSpeed+11);
+      analogWrite(LEFT_MOTORS_SP, forwardSpeed);  
+      analogWrite(RIGHT_MOTORS_SP, forwardSpeed);
     }
 
 //FRONT PIVOTS TO THE RIGHT - WHEEL MOTORS
@@ -53,7 +51,7 @@
       digitalWrite(MOTOR_OUTPUT, HIGH); //HIGH turns on output to motors
       digitalWrite(LEFT_MOTOR_DIR, HIGH); //HIGH sets direction to forward (LOW sets direction to reverse)
       digitalWrite(RIGHT_MOTOR_DIR, LOW);
-      analogWrite(LEFT_MOTORS_SP, leftSpeed);  //speed should be more than zero (range is 0-255)
+      analogWrite(LEFT_MOTORS_SP, leftSpeed); 
       analogWrite(RIGHT_MOTORS_SP, rightSpeed);
     }
 
@@ -78,7 +76,7 @@
 //DRIVING TO DOCK 1
     void dock1(){
       currentDistance1 = sonar.ping_cm();
-      while(currentDistance1 <= 20 && currentDistance1 > 0){ //aribitrary for calibration -> go to infront of loading dock
+      while(currentDistance1 <= load_1d && currentDistance1 > 0){ //aribitrary for calibration -> go to infront of loading dock
         currentDistance1 = sonar.ping_cm();
         forward(starterSpeed);
         delay(30);
@@ -98,7 +96,7 @@
 //DRIVING TO DOCK 2
     void dock2(){
       currentDistance1 = sonar.ping_cm();
-      while(currentDistance1 <= 40 && currentDistance1 > 0){ //aribitrary for calibration -> go to infront of loading dock
+      while(currentDistance1 <= load_2d && currentDistance1 > 0){ //aribitrary for calibration -> go to infront of loading dock
         currentDistance1 = sonar.ping_cm();
         forward(starterSpeed);
         delay(30);
@@ -119,13 +117,12 @@
 
 //LIFTING FOR LOWER SHELF
     void lower(){
-      servo.write(120);
-      delay(500);
-      forward(starterSpeed); //hook onto package
-      delay(70);
+      sendCommand('L', 2000); // Secondary function: lift up to lower shelf
+      forward(starterSpeed); // clear package
+      delay(300);
       off();
-      servo.write(40);
-      delay(250);
+      sendCommand('H', 900); //Secondary function: close onto package
+
       currentDistance1 = sonar.ping_cm();
       while(currentDistance1 >= right_d && currentDistance1 > 0){ //aribitrary for calibration -> go out of dock
         currentDistance1 = sonar.ping_cm();
@@ -134,19 +131,18 @@
       }
       off();
       right(starterSpeed,starterSpeed); //face going towards loading
-      delay(turns);
+      delay(turns-50);
       off();
     }
 
 //LIFTING FOR UPPER SHELF
    void upper(){
-      servo.write(180);
-      delay(250);
+      sendCommand('U', 2000); //Secondary function: lift up to upper shelf
       forward(starterSpeed); //hook onto package
-      delay(250);
+      delay(300);
       off();
-      servo.write(40);
-      delay(250);
+      sendCommand('H', 900); //Secondary function: close onto package
+
       currentDistance1 = sonar.ping_cm();
       while(currentDistance1 >= right_d && currentDistance1 > 0){ //aribitrary for calibration -> go out of dock
         currentDistance1 = sonar.ping_cm();
@@ -155,14 +151,14 @@
       }
       off();
       right(starterSpeed,starterSpeed); //face going towards loading
-      delay(turns);
+      delay(turns-50);
       off();
     }
 
 //DOCK 1/2 -> LOADING DOCK 1
   void load1(){
       currentDistance1 = sonar.ping_cm();
-      while(currentDistance1 <= 80 && currentDistance1 > 0){ //aribitrary for calibration -> go from either dock to aligned with loading dock
+      while(currentDistance1 <= unload_1d && currentDistance1 > 0){ //aribitrary for calibration -> go from either dock to aligned with loading dock
         currentDistance1 = sonar.ping_cm();
         forward(starterSpeed);
         delay(30);
@@ -183,7 +179,7 @@
 //DOCK 1/2 -> LOADING DOCK 2
   void load2(){
       currentDistance1 = sonar.ping_cm();
-      while(currentDistance1 <= 120 && currentDistance1 > 0){ //aribitrary for calibration -> go from either dock to aligned with loading dock 2
+      while(currentDistance1 <= unload_2d && currentDistance1 > 0){ //aribitrary for calibration -> go from either dock to aligned with loading dock 2
         currentDistance1 = sonar.ping_cm();
         forward(starterSpeed);
         delay(30);
@@ -203,7 +199,7 @@
   }
 //PUTTING BOX DOWN
     void unloading(){
-      servo.write(0);
+      sendCommand('R', 2400);
       delay(250);
       currentDistance1 = sonar.ping_cm();
       while(currentDistance1 >= dock_d && currentDistance1 > 0){ //aribitrary for calibration -> go to infront of loading dock
@@ -217,7 +213,7 @@
       delay(turns);
       off();
       currentDistance1 = sonar.ping_cm();
-      while(currentDistance1 <= 300 && currentDistance1 > 0 ){ //aribitrary for calibration -> go back to starting area
+      while(currentDistance1 <= return_d && currentDistance1 > 0 ){ //aribitrary for calibration -> go back to starting area
         currentDistance1 = sonar.ping_cm();
         forward(starterSpeed);
         delay(30);
@@ -232,22 +228,22 @@ void setup() {
     pinMode(RIGHT_MOTOR_DIR, OUTPUT);
     pinMode(MOTOR_OUTPUT, OUTPUT);
 
-  Serial.begin(9600);
-  servo.attach(SERVO);
-  servo.write(0);
+    Serial.begin(9600);
+    delay(500); //prevent random condition from starting
+    sendCommand('N', 900); //make sure mobot is in normal state
+
 }
 void loop() {
   //debugger variables:
       currentDistance1 = sonar.ping_cm(); //back ultrasonic sensor
-      //Serial.print("current distance is")
-      //Serial.println(currentDistance1);
 
   //IMPORTANT FOR SWITCHING SHELVES
-    int shelf = 1; //This will control what cases we call -> 1 for dock 1; 2 for dock 2
-  //CONTROL HEIGHT OF PACKAGE -> 1 for lower; 2 for upper
+    int shelf = 2; //This will control what cases we call -> 1 for dock 1; 2 for dock 2
+  //SWITCHING NEEDED HEIGHTS -> 1 for lower; 2 for upper
     int height = 0;
   //SWITCHING LOADING BAY -> 1 for closer; 2 for further
     int load = 1;
+
   switch(shelf){
     case 1: //loading dock 1
       if(height == 0){
@@ -261,9 +257,6 @@ void loop() {
           load2();
           unloading();
         }
-        else{
-            Serial.println("Why is load something other than 1 or 2");
-          }
         globalcounter++;
         while(globalcounter >= 1){
           off();
@@ -279,16 +272,11 @@ void loop() {
           load2();
           unloading();
         }
-        else{
-            Serial.println("Why is load something other than 1 or 2");
-          }
         globalcounter++;
         while(globalcounter >= 1){
           off();
         }
-      } else{
-        Serial.println("Fix your code");
-      }
+      }  
       break;
 
     case 2: // loading dock 2
@@ -302,9 +290,6 @@ void loop() {
           else if(load == 2){
           load2();
           unloading();
-          }
-          else{
-            Serial.println("Why is load something other than 1 or 2");
           }
         globalcounter++;
         while(globalcounter >= 1){
@@ -321,16 +306,11 @@ void loop() {
           load2();
           unloading();
           }
-          else{
-            Serial.println("Why is load something other than 1 or 2");
-          }
         globalcounter++;
         while(globalcounter >= 1){
           off();
         }
-      } else{
-          Serial.println("Fix your code -> height isn't 0 or 1");
-      }
+      }  
       break;
   }
   //-Initialize starting position
